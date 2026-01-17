@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 廣島高松旅！(更新版)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        body { -webkit-user-select: none; user-select: none; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(4px); }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    <div id="app" class="flex flex-col h-full">
+        <!-- JS 將會渲染這裡 -->
+    </div>
+
+    <script>
+        // --- 1. 更新後的行程資料 ---
+        const itineraryData = [
+          {
+            day: "D1",
+            date: "1/18 (日)",
+            region: "廣島",
+            events: [
+              { time: "07:00 ~ 10:15", title: "出發！前往廣島", location: "Hiroshima Airport", type: "transport", note: "TPE -> HIJ (CI112)" },
+              { time: "11:00 ~ 12:18", title: "機場接送", location: "KIRO Hiroshima by THE SHARE HOTELS", type: "transport", note: "廣島機場 -> KIRO 飯店" },
+              { time: "12:30 ~ 13:00", title: "移動", location: "Hiroshima Castle", type: "transport", note: "飯店 -> 廣島城" },
+              { time: "13:00 (09-19)", title: "Obscura Coffee Roasters", location: "Obscura Coffee Roasters Fukuromachi", type: "food", note: "廣島最好喝的咖逼 / Hand Drip" },
+              { time: "13:00 ~ 16:00", title: "廣島城", location: "Hiroshima Castle", type: "sight", note: "天守閣明年居然要閉館了！(09:00-17:00)" },
+              { time: "16:00 ~ 18:00", title: "平和記念公園", location: "Peace Memorial Park", type: "sight", note: "祈求世界和平 🙇🏻‍♂️" },
+              { time: "18:00", title: "Check In!", location: "KIRO Hiroshima by THE SHARE HOTELS", type: "hotel", note: "終於可以躺一下了" },
+              { time: "18:30 (16-21)", title: "薬研堀 八昌", location: "Yagenbori Hassho", type: "food", note: "廣島第一廣島燒！必吃！" },
+              { time: "晚間 (10-19:30)", title: "Andersen Hiroshima", location: "Andersen Hiroshima", type: "food", note: "原爆銀行遺址，甜點麵包控不忍了！" }
+            ]
+          },
+          {
+            day: "D2",
+            date: "1/19 (一)",
+            region: "宮島",
+            events: [
+              { time: "07:30 ~ 18:00", title: "広島平和記念資料館", location: "Hiroshima Peace Memorial Museum", type: "sight", note: "心情凝重，祈求世界和平 QWQ" },
+              { time: "09:00 ~ 17:00", title: "広島護国神社", location: "Hiroshima Gokoku Shrine", type: "goshuin", note: "供奉戰後死者靈位的悠久神社" },
+              { time: "潮汐注意", title: "嚴島神社", location: "Itsukushima Jinja", type: "goshuin", note: "海上大鳥居，記得看潮汐表！" },
+              { time: "全日", title: "宮島表参道商店街", location: "Miyajima Omotesando Shopping Street", type: "relax", note: "吃牡蠣、炸紅葉饅頭" },
+              { time: "休息", title: "Sarasvati", location: "Sarasvati", type: "food", note: "自家焙煎珈琲，宮島歇腳處" },
+              { time: "Check Out", title: "續住 KIRO", location: "KIRO Hiroshima by THE SHARE HOTELS", type: "hotel", note: "記得 10:00 退房 (如果今天要退的話)" }
+            ]
+          },
+          {
+            day: "D3",
+            date: "1/20 (二)",
+            region: "尾道",
+            events: [
+              { time: "08:00", title: "移動：廣島 -> 尾道", location: "Onomichi Station", type: "transport", note: "KIRO Share Hotels -> Onomichi" },
+              { time: "抵達", title: "尾道車站", location: "Onomichi Station", type: "relax", note: "南口改禮，準備寄放行李" },
+              { time: "10:15", title: "尾道本通り商店街", location: "Onomichi Hondori Shopping Arcade", type: "relax", note: "復古商店街散策" },
+              { time: "07:00 ~ 18:00", title: "パン屋 航路", location: "Koro Bakery", type: "food", note: "我學習不要說之後回來再食，只有這家麵包店" },
+              { time: "10:00 ~ 18:00", title: "（株）三阪商店 小売部", location: "Misaka Shoten", type: "relax", note: "貓貓雜貨店" },
+              { time: "09:00 ~ 16:00", title: "凈土寺", location: "Jodo Temple", type: "goshuin", note: "尾道七佛之一" },
+              { time: "09:00 ~ 16:00", title: "西國寺", location: "Saikoku Temple", type: "goshuin", note: "尾道七佛之一，大草鞋" },
+              { time: "09:00 ~ 17:00", title: "御袖天満宮", location: "Misode Tenmangu Shrine", type: "goshuin", note: "滾落樓梯會交換身體的神社 (你的名字?)" },
+              { time: "09:00 ~ 16:00", title: "天寧寺", location: "Tennei Temple", type: "goshuin", note: "尾道七佛之一 / 三重塔美景" },
+              { time: "全日", title: "貓之細道", location: "Neko no Hosomichi", type: "sight", note: "沒有貓，只有彩繪貓貓的小巷" },
+              { time: "09:00 ~ 17:00", title: "千光寺", location: "Senkou Temple", type: "goshuin", note: "沒來這，別說你來過尾道！" },
+              { time: "09:00 ~ 16:30", title: "持光寺", location: "Jiko Temple", type: "goshuin", note: "牽牛花寺 / 尾道七佛之一" },
+              { time: "傍晚", title: "移動：尾道 -> 岡山", location: "Okayama Station", type: "transport", note: "前往桃太郎的故鄉" },
+              { time: "18:00", title: "Check In", location: "Dormy Inn Okayama", type: "hotel", note: "宵夜拉麵 + 溫泉！" }
+            ]
+          },
+          {
+            day: "D4",
+            date: "1/21 (三)",
+            region: "倉敷",
+            events: [
+              { time: "09:30 ~ 17:00", title: "倉敷美観地区", location: "Kurashiki Bikan Historical Quarter", type: "sight", note: "這次終於要遊街示眾了嗎？" },
+              { time: "09:30 ~ 17:00", title: "倉敷館觀光案內所", location: "Kurashikikan Information Center", type: "sight", note: "如果慢慢來，遊船票很容易售罄" },
+              { time: "09:00 ~ 17:00", title: "阿智神社", location: "Achi Shrine", type: "goshuin", note: "必買：紫藤御守！" },
+              { time: "10:00 ~ 17:30", title: "倉敷プリン", location: "Kurashiki Pudding", type: "food", note: "限量是慘酷的，我想吃布丁" },
+              { time: "09:00 ~ 18:00", title: "廣榮堂 倉敷雄雞店", location: "Koeido Kurashikiyukeiten", type: "food", note: "吉備團子 aka 調布" },
+              { time: "10:00 ~ 17:00", title: "TANE×612 FACTORY", location: "TANE×612 FACTORY", type: "relax", note: "MT魔幻紙膠帶天堂" },
+              { time: "09:00 ~ 15:00", title: "大原美術館", location: "Ohara Museum of Art", type: "sight", note: "印象寫實派菜市場美術館" },
+              { time: "11:00 ~ 14:20", title: "みそかつ梅の木", location: "Misokatsu Umenoki", type: "food", note: "雞塊豬排 / 味噌豬排" },
+              { time: "09:00 ~ 20:30", title: "倉敷うどん ぶっかけ ふるいち", location: "Bukkake-Udon Furuichi", type: "food", note: "高湯拌烏龍麵，倉敷名物" },
+              { time: "15:00 ~ 01:00", title: "off.okayama", location: "off.okayama", type: "food", note: "成年人打造的隱密巴斯克場所" },
+              { time: "18:00", title: "休息", location: "Dormy Inn Okayama", type: "hotel", note: "泡湯吃冰棒" }
+            ]
+          },
+          {
+            day: "D5",
+            date: "1/22 (四)",
+            region: "岡山/高松",
+            events: [
+              { time: "08:00 ~ 17:00", title: "吉備津神社", location: "Kibitsu Jinja", type: "goshuin", note: "桃太郎神社 / 無限迴廊 (御朱印只到14:30!)" },
+              { time: "06:00 ~ 18:00", title: "吉備津彥神社", location: "Kibitsuhiko Shrine", type: "goshuin", note: "三備一宮-中備 / 桃太郎傳說" },
+              { time: "09:00 ~ 17:30", title: "岡山城", location: "Okayama Castle", type: "sight", note: "烏城，黑色天守閣" },
+              { time: "08:00 ~ 17:00", title: "岡山後樂園", location: "Okayama Korakuen", type: "sight", note: "日本三大名園之一" },
+              { time: "11:30 ~ 14:15", title: "拉麵 Kizuna", location: "Ramen Kizuna", type: "food", note: "二郎系拉麵 (或晚上 18:00-23:30)" },
+              { time: "傍晚", title: "移動：岡山 -> 高松", location: "Takamatsu Station", type: "transport", note: "跨越瀨戶大橋" },
+              { time: "07:00 ~ 17:00", title: "玉藻公園", location: "Takamatsu Castle Park", type: "sight", note: "三大水城之一 / 日落景色美不勝收" },
+              { time: "11:00 ~ 20:00", title: "三びきの子ぶた", location: "Sanbiki-no-Kobuta", type: "food", note: "水果甜點系列的在地居民愛店" },
+              { time: "全日", title: "鹿の井出水", location: "Shikanoi Desui", type: "sight", note: "IG 熱潮小條流水" },
+              { time: "17:00 ~ 23:00", title: "骨付鳥 一鶴", location: "Honetsukidori Ikkaku Takamatsu", type: "food", note: "香川必吃矩陣正版雞雞 + 啤酒" },
+              { time: "18:00", title: "Check In", location: "JR Hotel Clement Takamatsu", type: "hotel", note: "Check In! 14:00 後可入" }
+            ]
+          },
+          {
+            day: "D6",
+            date: "1/23 (五)",
+            region: "香川",
+            events: [
+              { time: "09:00", title: "高松琴電之旅", location: "Takamatsu-Chikko Station", type: "transport", note: "使用高松琴電一日券" },
+              { time: "09:00 ~ 17:00", title: "田村神社", location: "Tamura Shrine", type: "goshuin", note: "被神社耽誤的樂團 / GG Soba??" },
+              { time: "06:00 ~ 18:00", title: "金刀比羅宮", location: "Kotohiragu", type: "sight", note: "日本人一生必去 no 宮廟 / 挑戰階梯！" },
+              { time: "10:00 ~ 17:00", title: "アカボシ珈琲店", location: "Akaboshi Coffee", type: "food", note: "回血可麗露" },
+              { time: "10:00 ~ 17:00", title: "紀の國屋本店", location: "Kinokuniya", type: "food", note: "原來是泥ㄇ？煎餅！" },
+              { time: "11:00 ~ 00:00", title: "佛生山溫泉", location: "Busshozan Onsen", type: "relax", note: "泡完會咕嚕咕嚕ㄉ" },
+              { time: "晚間", title: "鳥貴族 香川瓦町店", location: "Torikizoku", type: "food", note: "定番串燒" },
+              { time: "晚安", title: "JR Hotel Clement", location: "JR Hotel Clement Takamatsu", type: "hotel", note: "最後一晚" }
+            ]
+          },
+          {
+            day: "D7",
+            date: "1/24 (六)",
+            region: "歸途",
+            events: [
+              { time: "12:00", title: "Check Out", location: "JR Hotel Clement Takamatsu", type: "hotel", note: "行李寄放飯店" },
+              { time: "07:00 ~ 17:00", title: "栗林公園", location: "Ritsurin Garden", type: "sight", note: "米其林綠色三星江戶庭園" },
+              { time: "16:00", title: "前往機場", location: "Takamatsu Airport", type: "transport", note: "準備回家 QWQ" },
+              { time: "18:55 ~ 21:05", title: "飛行：高松 -> 台灣", location: "Taiwan", type: "transport", note: "TAK -> TPE (CI179) 旅途平安！" }
+            ]
+          }
+        ];
+
+        const wishlistData = [
+          { name: "備中松山城", region: "岡山", type: "sight", desc: "雲霧山城貓城主 / 12天守之一", hours: "09:00-17:30" },
+          { name: "吉備津彥神社", region: "岡山", type: "goshuin", desc: "三備一宮-中備 / 桃太郎傳說", hours: "06:00-18:00" },
+          { name: "宮島皮克敏限定店", region: "廣島", type: "relax", desc: "宮島 SA (下行) 期間限定店", hours: "10:00-16:30" },
+          { name: "麵處 榮家", region: "高松", type: "food", desc: "tabelog 3.66 / 豆皮烏龍麵", hours: "11:00-15:00" },
+          { name: "須崎食雜貨店", region: "高松", type: "food", desc: "超強烏龍麵 / 只開早上", hours: "09:00-11:30" }
+        ];
+
+        // --- 2. 圖示與樣式 ---
+        const icons = {
+            transport: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`,
+            food: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>`,
+            sight: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>`,
+            hotel: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4 8 4v14M9 9h0"></path></svg>`,
+            goshuin: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><path d="M12 8v8"></path><path d="M8 12h8"></path><circle cx="12" cy="12" r="3" stroke-opacity="0.5"></circle></svg>`,
+            relax: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>`,
+            default: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle></svg>`,
+            clock: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
+            info: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`,
+            check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+        };
+
+        function getIcon(type) { return icons[type] || icons.default; }
+
+        function getColorClass(type) {
+            switch (type) {
+                case 'transport': return 'bg-blue-100 text-blue-700 border-blue-200';
+                case 'food': return 'bg-orange-100 text-orange-700 border-orange-200';
+                case 'sight': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
+                case 'hotel': return 'bg-indigo-100 text-indigo-700 border-indigo-200';
+                case 'goshuin': return 'bg-red-100 text-red-700 border-red-200';
+                case 'relax': return 'bg-pink-100 text-pink-700 border-pink-200';
+                default: return 'bg-gray-100 text-gray-700 border-gray-200';
+            }
+        }
+
+        function getDotColor(type) {
+            switch (type) {
+                case 'transport': return 'bg-blue-400';
+                case 'food': return 'bg-orange-400';
+                case 'sight': return 'bg-emerald-400';
+                case 'hotel': return 'bg-indigo-400';
+                case 'goshuin': return 'bg-red-400';
+                case 'relax': return 'bg-pink-400';
+                default: return 'bg-gray-400';
+            }
+        }
+
+        // --- 3. 邏輯與渲染 ---
+        let activeTab = 0;
+
+        window.openMap = function(location) {
+            const query = encodeURIComponent(location);
+            window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+        };
+
+        window.setActiveTab = function(index) {
+            activeTab = index;
+            renderApp();
+            window.scrollTo(0, 0);
+        };
+
+        function renderHeader() {
+            let tabsHtml = itineraryData.map((item, index) => {
+                const isActive = activeTab === index;
+                const activeClass = isActive 
+                    ? 'bg-blue-600 text-white shadow-md transform scale-105 ring-2 ring-blue-300' 
+                    : 'bg-white text-slate-600 border border-slate-200 hover:bg-blue-50';
+                
+                return `
+                    <button onclick="setActiveTab(${index})" 
+                        class="flex-none px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap ${activeClass}">
+                        <span class="block text-[10px] opacity-80 uppercase tracking-wider">${item.day}</span>
+                        <span>${item.date.split(' ')[0]}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const isWishlistActive = activeTab === 99;
+            const wishlistClass = isWishlistActive 
+                ? 'bg-pink-500 text-white shadow-md ring-2 ring-pink-300' 
+                : 'bg-white text-pink-600 border border-pink-200 hover:bg-pink-50';
+            
+            tabsHtml += `
+                <button onclick="setActiveTab(99)" 
+                    class="flex-none px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-1 ${wishlistClass}">
+                    ${icons.check} 許願池
+                </button>
+            `;
+
+            return `
+                <header class="bg-white shadow-sm z-10 flex-none sticky top-0">
+                    <div class="px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h1 class="text-xl font-bold flex items-center gap-2">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                                    廣島高松旅！
+                                </h1>
+                                <p class="text-xs text-blue-100 mt-1 opacity-90 font-mono">2026.01.18 - 01.24</p>
+                            </div>
+                            <div class="text-2xl">⛩️</div>
+                        </div>
+                    </div>
+                    <div class="flex overflow-x-auto p-3 gap-2 no-scrollbar bg-slate-50 border-b border-slate-200">
+                        ${tabsHtml}
+                    </div>
+                </header>
+            `;
+        }
+
+        function renderContent() {
+            if (activeTab === 99) {
+                // ... 許願池代碼 (與之前類似，但使用更新的樣式) ...
+                const itemsHtml = wishlistData.map(item => `
+                    <div class="glass-card p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between hover:shadow-md transition-all">
+                        <div>
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="px-2 py-1 rounded text-xs font-bold ${getColorClass(item.type)} bg-opacity-10">
+                                    ${item.region}
+                                </span>
+                                ${item.hours ? `<span class="text-xs text-slate-400 flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-full">${icons.clock} ${item.hours}</span>` : ''}
+                            </div>
+                            <h3 class="font-bold text-lg text-slate-800 mb-1">${item.name}</h3>
+                            <p class="text-sm text-slate-500 mb-4 leading-relaxed">${item.desc}</p>
+                        </div>
+                        <button onclick="openMap('${item.name}')" 
+                            class="w-full py-2.5 bg-white text-slate-600 rounded-lg text-sm font-bold border border-slate-200 flex items-center justify-center gap-2 hover:bg-slate-50 hover:border-slate-300 active:scale-95 transition-all">
+                            Google Map
+                        </button>
+                    </div>
+                `).join('');
+                return `<div class="p-2 space-y-4">${itemsHtml}</div>`;
+            }
+
+            const dayData = itineraryData[activeTab];
+            const eventsHtml = dayData.events.map((event, idx) => {
+                const isLast = idx === dayData.events.length - 1;
+                return `
+                <div class="relative pl-8 pb-8 ${isLast ? '' : 'border-l-2 border-slate-200'} ml-2">
+                    <!-- 時間軸圓點 -->
+                    <div class="absolute -left-[9px] top-0 w-5 h-5 rounded-full border-4 border-white shadow-sm ${getDotColor(event.type)} flex items-center justify-center">
+                    </div>
+                    
+                    <!-- 卡片 -->
+                    <div class="glass-card rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-all transform hover:-translate-y-0.5 duration-200">
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-3">
+                                <div class="flex items-center gap-2">
+                                     <span class="text-xs font-bold font-mono text-slate-500 bg-slate-100 px-2 py-1 rounded-md border border-slate-200">
+                                        ${event.time}
+                                    </span>
+                                </div>
+                                <div class="p-1.5 rounded-full ${getColorClass(event.type)} bg-opacity-20">
+                                    ${getIcon(event.type)}
+                                </div>
+                            </div>
+
+                            <h3 class="text-lg font-bold text-slate-800 mb-2 leading-tight">${event.title}</h3>
+                            
+                            ${event.note ? `
+                            <div class="flex items-start gap-2 mb-4 bg-yellow-50 p-2.5 rounded-lg text-sm text-yellow-800 border border-yellow-100/50">
+                                <span class="flex-none mt-0.5 opacity-70">${icons.info}</span>
+                                <span class="leading-snug">${event.note}</span>
+                            </div>` : ''}
+
+                            <div class="flex items-center justify-between pt-2 border-t border-slate-100/50">
+                                <span class="text-xs text-slate-400 truncate max-w-[65%] flex items-center gap-1.5 font-medium">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                    ${event.location}
+                                </span>
+                                <button onclick="openMap('${event.location}')" 
+                                    class="px-3 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-lg flex items-center gap-1 shadow-sm hover:bg-blue-700 active:scale-95 transition-all">
+                                    GO ↗
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+
+            return `
+                <div class="max-w-2xl mx-auto pt-2">
+                    <div class="mb-6 px-2 flex items-end justify-between">
+                        <div>
+                            <h2 class="text-3xl font-extrabold text-slate-800 tracking-tight">${dayData.day}</h2>
+                            <div class="flex items-center gap-2 text-slate-500 font-medium mt-1">
+                                <span>${dayData.date}</span>
+                                <span class="w-1 h-1 rounded-full bg-slate-300"></span>
+                                <span>${dayData.region}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative px-2">
+                        ${eventsHtml}
+                        <div class="relative pl-8 ml-2 pt-2 pb-8">
+                            <div class="absolute -left-[7px] w-4 h-4 bg-slate-200 rounded-full border-4 border-white"></div>
+                            <p class="text-xs text-slate-400 italic font-medium ml-1">Day End 💤</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderApp() {
+            const app = document.getElementById('app');
+            app.innerHTML = `
+                ${renderHeader()}
+                <main class="flex-1 overflow-y-auto bg-slate-50 scroll-smooth">
+                    <div class="p-3 pb-24">
+                        ${renderContent()}
+                    </div>
+                </main>
+            `;
+        }
+
+        renderApp();
+    </script>
+</body>
+</html>
